@@ -77,7 +77,7 @@ def valid_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-@app.route(route="surveys", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+@app.route(route="surveys", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
 @handle_errors
 def CreateSurvey(req: func.HttpRequest) -> func.HttpResponse:
     body = get_body(req)
@@ -183,7 +183,7 @@ def SubmitResponse(req: func.HttpRequest) -> func.HttpResponse:
     }, 202)
 
 
-@app.route(route="surveys/{surveyId}/results", methods=["GET"], auth_level=func.AuthLevel.FUNCTION)
+@app.route(route="surveys/{surveyId}/results", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 @handle_errors
 def GetResults(req: func.HttpRequest) -> func.HttpResponse:
     survey_id = req.route_params["surveyId"]
