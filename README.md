@@ -5,12 +5,12 @@ Overview of the directory structure and purpose of each folder in this repositor
 
 ```text
 .
-├── api/                  # Azure Function code (not yet populated)
-├── docs/                 # Project documentation and diagrams (not yet populated)
+├── api/                  # Azure Function code
+├── docs/                 # Project documentation and diagrams
 ├── frontend/             # React + Vite web application
 │── .env.example          # Template for root-level environment variables
 ├── .gitignore            # Files and folders excluded from Git tracking
-└── README.md             # Repository guide (this file)
+└── README.md             # Repository guide
 ```
 
 ## Directory Descriptions
