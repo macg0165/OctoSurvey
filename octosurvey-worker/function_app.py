@@ -6,6 +6,8 @@ import azure.functions as func
 import logging
 import json
 
+from submission_archive import archive_submission
+
 app = func.FunctionApp()
 @lru_cache(maxsize=1)
 def get_container():
@@ -56,6 +58,11 @@ def ProcessSurveySubmission(azqueue: func.QueueMessage):
             raise ValueError("Conflicting submission ID")
 
         logging.info(
-            "Duplicate submission skipped: %s",
+            "Submission already in Cosmos DB: %s",
             document["id"]
         )
+
+    # Run this on both new inserts and retries. If archiving fails after the
+    # Cosmos write, the queue can retry and repair the missing copy.
+    archive_submission(document)
+    logging.info("Submission archive verified in Blob Storage")
