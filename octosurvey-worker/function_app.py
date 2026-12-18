@@ -1,8 +1,26 @@
+import os
+from functools import lru_cache
+from azure.cosmos import CosmosClient
+from azure.cosmos.exceptions import CosmosResourceExistsError
 import azure.functions as func
 import logging
 import json
 
 app = func.FunctionApp()
+@lru_cache(maxsize=1)
+def get_container():
+    client = CosmosClient(
+        os.environ["COSMOS_ENDPOINT"],
+        credential=os.environ["COSMOS_KEY"]
+    )
+
+    database = client.get_database_client(
+        os.environ["COSMOS_DATABASE"]
+    )
+
+    return database.get_container_client(
+        os.environ["COSMOS_CONTAINER"]
+    )
 
 
 @app.queue_trigger(
@@ -15,14 +33,29 @@ def ProcessSurveySubmission(azqueue: func.QueueMessage):
         azqueue.get_body().decode("utf-8")
     )
 
-    logging.info(
-        "Received submission: %s",
-        submission["submissionId"]
-    )
+    document = dict(submission)
+    document["id"] = submission["submissionId"]
 
-    logging.info(
-        "Survey ID: %s",
-        submission["surveyId"]
-    )
+    container = get_container()
 
-    logging.info("Test message processed successfully")
+    try:
+        container.create_item(body=document)
+
+        logging.info(
+            "Submission saved to Cosmos DB: %s",
+            document["id"]
+        )
+
+    except CosmosResourceExistsError:
+        existing = container.read_item(
+            item=document["id"],
+            partition_key=document["surveyId"]
+        )
+
+        if any(existing.get(k) != v for k, v in document.items()):
+            raise ValueError("Conflicting submission ID")
+
+        logging.info(
+            "Duplicate submission skipped: %s",
+            document["id"]
+        )
