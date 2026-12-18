@@ -2,6 +2,8 @@
 
 React + Vite frontend for the survey application.
 
+Main Repo: https://github.com/macg0165/OctoSurvey-frontend
+
 ## Scripts
 
 - `npm run dev` — start the development server
